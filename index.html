@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Theory In Paintings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Annie+Use+Your+Telescope&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Color Theory</h1>
+<p>Color theory is both the science and art of using color. It explains how humans perceive color, and the visual effects of how colors mix, match or contrast with each other. Color theory also involves the messages colors communicate, and the methods used to replicate color. In color theory, colors are organized on a color wheel and grouped into 3 categories: primary colors, secondary colors and tertiary colors.</p>
+<img class="pic" src="colors.webp" alt="Color theory chart">
+<p>It has helped people express emotions they themselves cannot comprehend in the form of art, photography, fashion and specialized fields.</p>
+
+<h2>Hue</h2>
+<p>It is the attribute of a color that lets you classify it as red, yellow, green, blue, or a mix between them. Simply put, what color the color is.</p>
+
+<h2>Saturation</h2>
+<p>It is how vivid, pure, or intense a color is. Basically the intensity of a color. It really does not change how light or dark the color is.</p>
+
+<h2>Tint</h2>
+<p>A tint is how light a color is. It is a hue to which white has been added.</p>
+<div class="mixer">
+  <input type="color" id="base" value="#e61e1e">
+  <span>+</span>
+  <div class="tile" style="background: white;"></div>
+  <span>=</span>
+  <div class="tile" id="result"></div>
+</div>
+
+<h2>Shade</h2>
+<p>Shade is the opposite of tint. It shows how dark the color is. Simply put, it is a hue to which black has been added.</p>
+<div class="mixer">
+  <input type="color" id="shadeBase" value="#e61e1e">
+  <span>+</span>
+  <div class="tile" style="background: black;"></div>
+  <span>=</span>
+  <div class="tile" id="shadeResult"></div>
+</div>
+
+<h2>Which colors look the best together?</h2>
+<p>For this purpose we use color groups.</p>
+
+<h2>Analogous Colors</h2>
+<p>It literally means a palette of colors that sit right next to each other on the color wheel. These colors complement each other.</p>
+<div class="wheel">
+  <img src="wheel.png" alt="Color wheel">
+  <svg id="lines" viewBox="-100 -100 200 200"></svg>
+</div>
+
+<h2>Complementary Colors</h2>
+<p>The colors which sit opposite or across from each other on the color wheel.</p>
+<div class="wheel">
+  <img src="wheel.png" alt="Color wheel">
+  <svg id="compLines" viewBox="-100 -100 200 200"></svg>
+</div>
+
+<h2>Triadic Colors</h2>
+<p>We make three cute triangles on the color wheel and they still complement each other.</p>
+<div class="wheel">
+  <img src="wheel.png" alt="Color wheel">
+  <svg id="triLines" viewBox="-100 -100 200 200"></svg>
+</div>
+<h2>Color Meanings</h2>
+<p>Color symbolism has changed over time. Between the 5th and 17th centuries, interpretations of color were largely related to religious contexts. There is a general disagreement over whether reactions to color and their symbolism are a result of cultural conditioning or of instinct. Several studies concluded that color is part of the social learning process because of the significant symbolism within the culture.In his essay, Kandinsky maintains that painting has a spiritual value, and he attaches primary colors to essential feelings or concepts, something that Goethe and other writers had already tried to do.</p>
+<p>Tap a card, then pick a place.</p>
+<div id="cards"></div>
+
+<h2>Color Theory in Famous Paintings</h2>
+<p>Color, made up of hue, saturation, and value, dispersed over a surface is the essence of painting, just as pitch and rhythm are the essence of music. Color is highly subjective, but has observable psychological effects, although these can differ from one culture to the next.Artists used color theory to guide the viewer's eye, create depth, set a mood and carry meaning.. Leonardo da Vinci, said that "La Pittura è cosa mentale" ("Painting is a thing of the mind").Hegel recognized the failure of attaining a universal concept of beauty and, in his aesthetic essay, wrote that painting is one of the three "romantic" arts, along with Poetry and Music, for its symbolic, highly intellectual purpose. Art is also the representation of the mystery, order, harmony, beauty, and even chaos of nature,representing or presenting the nature around us and the nature of us.  It's just like putting these unexplainable, philosophical, spiritual, emotional, mental, psychological, and social experiences and ideas we have into something visible or audible or expressing it through movements. It's our nature to search for total order, total harmony, and our admiration for something beautiful and attractive or something worth of thinking and ponder. It's just our way of recording these ideas, experiences, and admiration or attraction towards humanly affairs, nature, and culture, the development of individual and societies, and of ourselves that we acknowledge as special only among us. Art makes us think, it makes us feel , it tackles issues around us or mimics the nature in and out of us that others might understand the mystery and feeling of our ideas and experiences or of the very human condition itself.</p>
+
+<p>By changing colors you can not only change the meaning of the painting but also how you see other colors in the painting.</p>
+<div id="gallery"></div>
+
+<script>
+const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+
+function mix() {
+  const tint = rgbOf(base.value).map(v => Math.round((v + 255) / 2));
+  result.style.background = `rgb(${tint.join(',')})`;
+}
+base.oninput = mix;
+mix();
+
+function mixShade() {
+  const shade = rgbOf(shadeBase.value).map(v => Math.round(v / 2));
+  shadeResult.style.background = `rgb(${shade.join(',')})`;
+}
+shadeBase.oninput = mixShade;
+mixShade();
+
+function makeWheel(svg, offsets, full) {
+  svg.innerHTML = offsets.map(a => `<g transform="rotate(${a})">
+    <line y1="${full ? 96 : 0}" y2="-96" stroke="black" stroke-width="2"/>
+    <circle cy="-96" r="4"/>${full ? '<circle cy="96" r="4"/>' : ''}</g>`).join('');
+
+  let turn = 0, last = null;
+  const angle = e => {
+    const box = svg.parentElement.getBoundingClientRect();
+    return Math.atan2(e.clientY - box.top - box.height / 2,
+                      e.clientX - box.left - box.width / 2) * 180 / Math.PI;
+  };
+
+  svg.onpointerdown = e => {
+    svg.setPointerCapture(e.pointerId);
+    last = angle(e);
+  };
+  svg.onpointermove = e => {
+    if (last === null) return;
+    const now = angle(e);
+    turn += now - last;
+    last = now;
+    svg.style.transform = `rotate(${turn}deg)`;
+  };
+  svg.onpointerup = svg.onpointercancel = () => last = null;
+}
+
+makeWheel(lines, [-60, -20, 20, 60], false);
+
+makeWheel(compLines, [-25, 10], true);
+
+makeWheel(triLines, [-18, 18, 102, 138, 222, 258], false);
+
+const paintings = ['StarryNight.webp', 'milkmaid.jpg', 'pearl.jpg', 'mondrian.jpg',
+                   'themorningafterthedeluge.jpg', 'asundayafternoon.jpg', 'monalisa.jpg'];
+
+function addPainting(file) {
+  const box = document.createElement('section');
+  box.innerHTML = `<canvas></canvas>
+    <p>Change <input type="color" class="from">
+    into <input type="color" class="to" value="#c0392b">
+    <button class="swap">Swap</button>
+    <button class="reset">Reset</button></p>`;
+  gallery.appendChild(box);
+
+  const find = name => box.querySelector(name);
+  const canvas = find('canvas');
+  const ctx = canvas.getContext('2d');
+  const painting = new Image();
+
+  painting.onload = () => {
+    canvas.width = painting.naturalWidth;
+    canvas.height = painting.naturalHeight;
+    ctx.drawImage(painting, 0, 0);
+  };
+  painting.src = file;
+
+  canvas.onclick = e => {
+    const x = Math.floor(e.offsetX * canvas.width / canvas.clientWidth);
+    const y = Math.floor(e.offsetY * canvas.height / canvas.clientHeight);
+    const rgb = [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3);
+    find('.from').value = '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
+  };
+
+  find('.swap').onclick = () => {
+    ctx.drawImage(painting, 0, 0);
+    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = image.data;
+    const from = rgbOf(find('.from').value);
+    const to = rgbOf(find('.to').value);
+    for (let i = 0; i < d.length; i += 4) {
+      if (Math.hypot(d[i] - from[0], d[i+1] - from[1], d[i+2] - from[2]) < 70) {
+        for (let c = 0; c < 3; c++) d[i+c] += to[c] - from[c];
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+  };
+
+  find('.reset').onclick = () => ctx.drawImage(painting, 0, 0);
+}
+
+paintings.forEach(addPainting);
+</script>
+
+<script>
+  const places = ['West', 'China','South Asia', ];
+  const meanings = [
+    ['Red', '#c0392b', 'Love,Danger,Aggression', 'Goodluck,Celebration,Weddings,Death(in ancient China)', 'Passion, Divine Power,Devotion,Sacrifice'],
+    ['Blue', '#0000FF', 'Trust,Wisdom,Authority,Melancholy', 'Immortality,Spiritual Depth,Protection', 'WaterCycles,Calm,Purity'],
+    ['Green', '#2e8b57', 'Money,Greed,Sickness,Disgust,Envy', 'Nature,Health,Vitality', 'Life,Renewal,Prosperity'],
+    ['Yellow', '#f4c430', 'Joy,Attention,,Stigma','Imperial Authoity, Spiritual Enlightement,Prospeerity,Wealth','Knowledge,Warmth,New beginings' ],
+    ['White', '#FFFFFF', 'Peace,Purity,Power', 'Mourning,Death,Transition', 'Clarity,Faith,'],
+    ['Black', '#111111', 'Mourning,Evil,Depression', 'Depth,Badlucky','Cosmic Depth,Grief,Protest'],
+    ];
+
+  meanings.forEach(([name, color, ...texts]) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<div class="inner">
+    <button class="front" style="background:${color}"><span>${name}</span></button>
+    <div class="back" style="border-color:${color}">
+      <b>${name}</b>
+      <div>${places.map(p => `<button>${p}</button>`).join('')}</div>
+      <span class="meaning">Pick a place</span>
+    </div></div>`;
+
+  card.onclick = () => card.classList.toggle('flipped');
+  card.querySelectorAll('.back button').forEach((button, i) => {
+    button.onclick = e => {
+      e.stopPropagation();
+      card.querySelector('.meaning').textContent = texts[i];
+    };
+  });
+  cards.appendChild(card);
+});
+</script>
+<h2>Credits :D</h2>
+
+<h2>Info</h2>
+<p>
+https://www.youtube.com/watch?v=AvgCkHrcj90&t=279s
+https://en.wikipedia.org/wiki/Color_theory
+https://en.wikipedia.org/wiki/Painting
+https://en.wikipedia.org/wiki/Color_symbolism
+</p>
+<h2>Images</h2>
+<p>
+https://www.thetradeshownetwork.com/trade-show-blog/your-guide-to-colors-color-theory-the-color-wheel-how-to-choose-a-color-scheme
+https://commons.wikimedia.org/wiki/File:Gradient_color_wheel.png
+https://www.magnific.com/free-photos-vectors/polka-dot-pattern
+https://en.wikipedia.org/wiki/A_Sunday_Afternoon_on_the_Island_of_La_Grande_Jatte
+https://en.wikipedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg
+https://commons.wikimedia.org/wiki/File:Piet_Mondriaan,_1921_-_Composition_en_rouge,_jaune,_bleu_et_noir.jpg
+https://commons.wikimedia.org/wiki/File:Girl_with_a_Pearl_Earring.jpg
+https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg
+https://www.google.com/search?q=starry+night+original&sca_esv=da123cab6799f361&udm=2&biw=1647&bih=674&sxsrf=AKL5yDg1cr5BQWROcmcQXeqYrd84bxgTlg%3A1797959596193&ei=rK8qa9qbC5LW7M8PwvfQsQc&ved=2ahUKEwjaobS4weeYAxUSK_sDHcI7NHYQ4dUDegQIBxAN&uact=5&oq=starry+night+original&gs_lp=Egtnd3Mtd2l6LWltZyIVc3RhcnJ5IG5pZ2h0IG9yaWdpbmFsMgUQABiABDIFEAAYgAQyBRAAGIAEMgUQABiABDIFEAAYgAQyBRAAGIAEMgUQABiABDIFEAAYgAQyBRAAGIAEMgUQABiABEigElAAWNMPcAB4AJABAJgBuwOgAd4WqgEJMC4zLjIuNC4xuAEDyAEA-AEBmAIKoAKlGMICChAAGIAEGIoFGEPCAhAQABiABBiKBRhDGLEDGIMBmAMAkgcJMC4xLjQuMS40oAf0NrIHCTAuMS40LjEuNLgHpRjCBwcyLTEuOC4xyAd6gAgB&sclient=gws-wiz-img#sv=CAMSOhoyKhBlLWxCaDhoaUM0T1BieDBNMg5sQmg4aGlDNE9QYngwTToOcEJxSXk1T2d6UDV5ak0gBDgAUAIYByCzs8aHBzoASggQAhgBIAIoAQ
+</p>
+<h6>Text</h6>
+<p>https://fonts.google.com/specimen/Annie+Use+Your+Telescope?preview.script=Latn</p>
+</body>
+</html>
